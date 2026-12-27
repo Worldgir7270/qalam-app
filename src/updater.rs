@@ -5,7 +5,7 @@ use std::process::Command;
 use std::sync::{Mutex, OnceLock};
 
 /// Открытый репозиторий Qalam: новые версии выкладываются в его GitHub Releases. Поменять здесь, если переедет.
-pub const REPO: &str = "Worldgir7270/qalam";
+pub const REPO: &str = "Worldgir7270/qalam-app";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Запрос к GitHub (репозиторий открытый, ключ не нужен).
 /// Возвращает HTTP-код; тело пишется в `out` (или в stdout-вектор, если out = None).
