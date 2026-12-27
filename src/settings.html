@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="system">
+<head>
+<meta charset="utf-8">
+<style>
+/* Qalam. Светлое оформление: вариант B «всё светлое». Тёмное: вариант C. */
+:root, [data-theme="light"] {
+  --bg: #FFFFFF; --side: #E9EDF5; --side-text: #101B3D; --side-muted: #5A6180; --card: #FFFFFF; --soft: #F6F7FB;
+  --text: #101B3D; --muted: #5A6180; --line: rgba(16,27,61,.10); --hover: rgba(16,27,61,.06);
+  --nav-on-bg: #101B3D; --nav-on-text: #FFFFFF; --tiffany: #2CC9C0; --tiffany-text: #0A6C66;
+  --chip-on-bg: rgba(44,201,192,.16); --status-bg: rgba(44,201,192,.14); --status-text: #0A6C66;
+  --switch-off: rgba(120,120,128,.30); --tip-bg: rgba(16,27,61,.06); --tip-text: #3B4260; --logo-ring: transparent;
+}
+[data-theme="dark"] {
+  --bg: #101B3D; --side: #0B1430; --side-text: #EEF1F8; --side-muted: #9AA4C4; --card: #18264F; --soft: #18264F;
+  --text: #EEF1F8; --muted: #9AA4C4; --line: rgba(255,255,255,.08); --hover: rgba(255,255,255,.06);
+  --nav-on-bg: #2CC9C0; --nav-on-text: #101B3D; --tiffany-text: #6FE3DC;
+  --chip-on-bg: rgba(44,201,192,.16); --status-bg: rgba(44,201,192,.16); --status-text: #6FE3DC;
+  --switch-off: rgba(255,255,255,.18); --tip-bg: rgba(255,255,255,.06); --tip-text: #C3CAE0; --logo-ring: rgba(255,255,255,.18);
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    --bg: #101B3D; --side: #0B1430; --side-text: #EEF1F8; --side-muted: #9AA4C4; --card: #18264F; --soft: #18264F;
+    --text: #EEF1F8; --muted: #9AA4C4; --line: rgba(255,255,255,.08); --hover: rgba(255,255,255,.06);
+    --nav-on-bg: #2CC9C0; --nav-on-text: #101B3D; --tiffany-text: #6FE3DC;
+    --chip-on-bg: rgba(44,201,192,.16); --status-bg: rgba(44,201,192,.16); --status-text: #6FE3DC;
+    --switch-off: rgba(255,255,255,.18); --tip-bg: rgba(255,255,255,.06); --tip-text: #C3CAE0; --logo-ring: rgba(255,255,255,.18);
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 13px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; color: var(--text);
+  background: var(--bg); display: flex; -webkit-user-select: none; user-select: none; cursor: default; }
+nav { width: 200px; background: var(--side); border-right: 1px solid var(--line); padding: 18px 10px; flex-shrink: 0;
+  display: flex; flex-direction: column; gap: 2px; color: var(--side-text); }
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; }
+.logo { width: 32px; height: 32px; border-radius: 8px; background: #101B3D; display: grid; place-items: center;
+  box-shadow: inset 0 0 0 1px var(--logo-ring), 0 4px 10px rgba(16,27,61,.25); flex-shrink: 0; }
+.brand b { font: 800 17px ui-rounded, "SF Pro Rounded", -apple-system, sans-serif; letter-spacing: -0.02em; display: block; }
+.brand small { color: var(--side-muted); font-size: 11px; }
+nav a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px;
+  color: var(--side-text); text-decoration: none; font-size: 13px; font-weight: 500; }
+nav a:hover { background: var(--hover); }
+nav a.on { background: var(--nav-on-bg); color: var(--nav-on-text); font-weight: 700; }
+nav a svg { flex-shrink: 0; }
+.tip { margin-top: auto; padding: 10px 12px; border-radius: 10px; background: var(--tip-bg); color: var(--tip-text); font-size: 12px; line-height: 1.45; }
+.tip b { color: var(--tiffany-text); }
+main { flex: 1; overflow-y: auto; padding: 24px 28px 30px; }
+section { display: none; }
+section.on { display: block; }
+h1 { font-size: 21px; margin: 0 0 4px; }
+.sub { color: var(--muted); margin: 0 0 18px; line-height: 1.45; }
+.card { background: var(--card); border-radius: 12px; border: 1px solid var(--line); margin-bottom: 16px; overflow: hidden; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 16px; }
+.row + .row { border-top: 1px solid var(--line); }
+.row .t { font-weight: 500; font-size: 14px; }
+.row .d { color: var(--muted); font-size: 12px; margin-top: 2px; line-height: 1.4; }
+.status { display: flex; align-items: center; gap: 9px; padding: 11px 14px; border-radius: 12px; background: var(--status-bg);
+  color: var(--status-text); font-weight: 600; margin-bottom: 16px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--tiffany); flex-shrink: 0; }
+.dot.warn { background: #F5A524; } .dot.rec { background: #FF5A5F; }
+.keycap { display: inline-flex; align-items: center; min-width: 40px; justify-content: center; padding: 6px 12px;
+  border-radius: 8px; background: var(--soft); border: 1px solid var(--line); border-bottom-width: 3px; font-weight: 600; font-size: 14px; white-space: nowrap; }
+.keycap.wait { color: var(--tiffany-text); border-color: var(--tiffany); animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .keycap.wait { animation: none; } }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.chip { padding: 5px 11px; border-radius: 14px; border: 1px solid var(--line); background: var(--soft); cursor: pointer; font-size: 12px; color: var(--text); font: inherit; font-size: 12px; }
+.chip.on { background: var(--chip-on-bg); border-color: var(--tiffany); color: var(--tiffany-text); font-weight: 700; }
+button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--soft);
+  color: var(--text); cursor: pointer; }
+button:hover { filter: brightness(.97); }
+button.primary { background: var(--tiffany); border-color: var(--tiffany); color: #101B3D; font-weight: 700; }
+.seg { display: flex; padding: 3px; border-radius: 9px; background: var(--soft); border: 1px solid var(--line); }
+.seg button { white-space: nowrap; border: 0; background: transparent; padding: 5px 12px; border-radius: 7px; font-size: 12px; color: var(--muted); }
+.seg button.on { background: var(--tiffany); color: #101B3D; font-weight: 700; }
+.switch { position: relative; width: 40px; height: 24px; flex-shrink: 0; }
+.switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
+.switch i { position: absolute; inset: 0; border-radius: 12px; background: var(--switch-off); transition: .2s; }
+.switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: .2s; }
+.switch input:checked + i { background: var(--tiffany); }
+.switch input:checked + i::after { transform: translateX(16px); }
+.sub2 { font-size: 15px; margin: 22px 0 4px; }
+.search { width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; padding: 8px 12px; margin-bottom: 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--soft); color: var(--text); outline: none; }
+.search:focus { border-color: var(--tiffany); }
+.dl-act { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.bar { width: 110px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--tiffany); transition: width .3s; }
+.pct { font-size: 12px; color: var(--muted); min-width: 34px; text-align: right; }
+.err { color: #E5484D; font-size: 12px; }
+.lang.off { cursor: default; }
+.lang.off:hover { background: transparent; }
+.lang { cursor: pointer; }
+.lang:hover { background: var(--hover); }
+.radio { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--switch-off); flex-shrink: 0; }
+.lang.on .radio { border: 6px solid var(--tiffany); }
+.flag { font-size: 20px; width: 28px; text-align: center; }
+.lang .l { display: flex; align-items: center; gap: 10px; }
+textarea { width: 100%; min-height: 240px; border: 0; padding: 12px 16px; font: 13px/1.6 ui-monospace, Menlo, monospace;
+  background: transparent; color: var(--text); resize: vertical; outline: none; -webkit-user-select: text; user-select: text; }
+.saved { color: var(--tiffany-text); font-size: 12px; opacity: 0; transition: .3s; }
+.saved.show { opacity: 1; }
+.hist { padding: 11px 16px; cursor: pointer; line-height: 1.45; position: relative; }
+.hist + .hist { border-top: 1px solid var(--line); }
+.hist:hover { background: var(--hover); }
+.hist { padding-right: 44px; }
+.hist .del { position: absolute; right: 8px; top: 7px; width: 26px; height: 26px; padding: 0; border: 0; background: transparent;
+  color: var(--muted); font-size: 17px; line-height: 26px; border-radius: 6px; opacity: 0; }
+.hist:hover .del { opacity: 1; }
+.hist .del:hover { background: var(--line); color: #d9534f; }
+.histhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+#clear.sure { background: #d9534f; border-color: #d9534f; color: #fff; font-weight: 700; }
+.hist .copied { position: absolute; right: 40px; top: 10px; color: var(--tiffany-text); font-size: 12px; font-weight: 700; }
+.empty { color: var(--muted); padding: 22px 14px; text-align: center; }
+.how { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.how div { background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; line-height: 1.45; }
+.how b { display: block; margin-bottom: 3px; }
+.how small { color: var(--muted); }
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand"><div class="logo"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path fill-rule="evenodd" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round" d="M5 9 A9.6 9.6 0 0 0 22.33 9 A9.6 9.6 0 0 0 39.67 9 A9.6 9.6 0 0 0 57 9 L33.6 56.2 Q32 59 30.4 56.2 Z M21.5 32.5 Q32 26.5 42.5 32.5 L32 52 Z"/><path fill="#2CC9C0" d="M21.5 32.5 Q32 26.5 42.5 32.5 L32 52 Z"/></svg></div><div><b>Qalam</b><small><span data-i>голос → текст</span></small></div></div>
+  <a href="#" data-p="main" class="on"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><span data-i>Основные</span></a>
+  <a href="#" data-p="lang"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span data-i>Язык</span></a>
+  <a href="#" data-p="dict"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg><span data-i>Словарь</span></a>
+  <a href="#" data-p="hist"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i>История</span></a>
+  <div class="tip" id="tip">Зажмите клавишу и говорите. Esc отменяет запись.</div>
+</nav>
+<main>
+  <section id="p-main" class="on">
+    <h1><span data-i>Основные</span></h1>
+    <p class="sub"><span data-i>Клавиша диктовки и поведение программы.</span></p>
+    <div class="status"><span class="dot" id="sdot"></span><span id="status">…</span></div>
+    <div class="card">
+      <div class="row">
+        <div><div class="t"><span data-i>Клавиша диктовки</span></div><div class="d" id="keyhint"><span data-i>Нажмите «Назначить», затем нужную клавишу</span></div></div>
+        <div style="display:flex;gap:8px;align-items:center"><span class="keycap" id="keycap">…</span><button class="primary" id="capture">Назначить…</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row"><div><div class="t"><span data-i>Оформление</span></div><div class="d"><span data-i>Окно настроек и плашка записи</span></div></div>
+        <div class="seg" id="theme"><button data-v="light"><span data-i>Светлое</span></button><button data-v="dark"><span data-i>Тёмное</span></button><button data-v="system"><span data-i>Как в системе</span></button></div></div>
+      <div class="row"><div><div class="t"><span data-i>Язык программы</span></div><div class="d"><span data-i>Надписи в окне и в меню значка</span></div></div>
+        <div class="seg" id="uilang"><button data-v="uz">Oʻzbekcha</button><button data-v="ru">Русский</button><button data-v="en">English</button></div></div>
+      <div class="row"><div><div class="t"><span data-i>Звуки</span></div><div class="d"><span data-i>Короткий сигнал в начале и в конце записи.</span></div></div>
+        <label class="switch"><input type="checkbox" data-t="sounds"><i></i></label></div>
+      <div class="row"><div><div class="t"><span data-i>Запускать при входе в систему</span></div><div class="d"><span data-i>Qalam сам появится в строке меню после включения Mac.</span></div></div>
+        <label class="switch"><input type="checkbox" data-t="autostart"><i></i></label></div>
+      <div class="row"><div><div class="t"><span data-i>Разрешения macOS</span></div><div class="d" id="permsum">…</div></div>
+        <button id="permgo"><span data-i>Подробнее…</span></button></div>
+      <div class="row"><div><div class="t"><span data-i>Обновления</span></div><div class="d" id="updinfo">Версия …</div></div>
+        <div class="dl-act" id="updact"></div></div>
+    </div>
+  </section>
+
+  <section id="p-lang">
+    <h1><span data-i>Язык</span></h1>
+    <p class="sub"><span data-i>На каком языке вы будете говорить. Быстро переключить можно и в меню значка Qalam в строке меню.</span></p>
+    <div class="card" id="langs"></div>
+    <div class="card" id="uzscript-card">
+      <div class="row"><div><div class="t"><span data-i>Узбекское письмо</span></div><div class="d"><span data-i>Каким алфавитом писать узбекский текст</span></div></div></div>
+      <div class="row"><div class="seg" id="uzscript"><button data-v="cyrl"><span data-i>Кириллица</span></button><button data-v="old"><span data-i>Латиница, старая</span></button><button data-v="new"><span data-i>Латиница, новая</span></button></div></div>
+      <div class="row"><div class="d" id="uzscript-ex"></div></div>
+    </div>
+    <h2 class="sub2"><span data-i>Другие языки</span></h2>
+    <p class="sub"><span data-i>Скачиваются один раз (30–38 МБ) и потом работают без интернета.</span></p>
+    <input id="lsearch" class="search" type="search" placeholder="Поиск: турецкий, немецкий, китайский…">
+    <div class="card" id="dlangs"></div>
+  </section>
+
+  <section id="p-dict">
+    <h1><span data-i>Словарь</span> <span class="saved" id="saved"><span data-i>✓ Сохранено</span></span></h1>
+    <p class="sub"><span data-i>Имена, компании и термины, которые должны распознаваться точно. По одному в строке.</span></p>
+    <div class="card"><textarea id="dict" spellcheck="false" placeholder="Например:&#10;Uztelecom&#10;Toshkent City"></textarea></div>
+  </section>
+
+  <section id="p-perm">
+    <button id="permback" style="margin-bottom:12px"><span data-i>← Основные</span></button>
+    <h1><span data-i>Разрешения</span></h1>
+    <p class="sub"><span data-i>Qalam нужны три разрешения macOS. Их даёт сам владелец Mac, один раз. Это окно следит за ними и обновляется само.</span></p>
+    <div class="status" id="permdone" style="display:none"><span class="dot"></span><span><span id="permdonetext"></span></span></div>
+    <div id="permlist"></div>
+    <div class="card" id="permrestart"><div class="row"><div><div class="t"><span data-i>Включили, а значок всё ещё ❌?</span></div>
+      <div class="d"><span data-i>Для «Мониторинга ввода» macOS иногда требует перезапустить программу.</span></div></div>
+      <button id="restart"><span data-i>Перезапустить Qalam</span></button></div></div>
+  </section>
+
+  <section id="p-hist">
+    <div class="histhead"><div><h1><span data-i>История</span></h1>
+    <p class="sub"><span data-i>Последние 20 диктовок. Нажмите на текст, чтобы скопировать его, или на ×, чтобы удалить.</span></p></div>
+    <button id="clear"></button></div>
+    <div class="card" id="hist"></div>
+  </section>
+</main>
+<script>
+const LANG_INFO = {
+  mixed: ["🇺🇿🇷🇺🇬🇧", "Узбекский + русский + английский", "Смешанная речь: узбекский, русский и английский"],
+  uz: ["🇺🇿", "Узбекский", "Только узбекский"],
+  ru: ["🇷🇺", "Русский", "Только русский"],
+  en: ["🇬🇧", "English", "Только английский"],
+};
+const send = (o) => window.ipc.postMessage(JSON.stringify(o));
+const $ = (id) => document.getElementById(id);
+// Своё окно, а не браузер: меню правой кнопки (с пунктом «Reload», который стирает страницу)
+// оставляем только в полях ввода — там нужны «Вырезать / Скопировать / Вставить».
+document.addEventListener("contextmenu", e => { if (!e.target.closest("input, textarea")) e.preventDefault(); });
+const DICT = {"uz": {"Кириллица": "Kirill", "Латиница, старая": "Lotin, eski", "Латиница, новая": "Lotin, yangi", "Узбекский + русский + английский": "Oʻzbek + rus + ingliz", "Смешанная речь: узбекский, русский и английский": "Aralash nutq: oʻzbekcha, ruscha va inglizcha", "Только узбекский": "Faqat oʻzbekcha", "Узбекское письмо": "Oʻzbekcha yozuv", "Каким алфавитом писать узбекский текст": "Oʻzbekcha matn qaysi alifboda yozilsin", "Новый алфавит (вступает в силу 22 апреля 2027 г.). Пример: ": "Yangi alifbo (2027-yil 22-apreldan kuchga kiradi). Misol: ", "Пример: ": "Misol: ", "Действующий алфавит. Пример: ": "Amaldagi alifbo. Misol: ", "голос → текст": "ovoz → matn", "Основные": "Asosiy", "Язык": "Til", "Словарь": "Lugʻat", "История": "Tarix", "Клавиша диктовки и поведение программы.": "Diktovka tugmasi va dastur sozlamalari.", "Клавиша диктовки": "Diktovka tugmasi", "Нажмите «Назначить», затем нужную клавишу": "«Tayinlash»ni, soʻng kerakli tugmani bosing", "Назначить…": "Tayinlash…", "Оформление": "Koʻrinish", "Окно настроек и плашка записи": "Sozlamalar oynasi va yozish paneli", "Светлое": "Yorugʻ", "Тёмное": "Qorongʻi", "Как в системе": "Tizimdagidek", "Язык программы": "Dastur tili", "Надписи в окне и в меню значка": "Oyna va menyu yozuvlari", "Звуки": "Ovozlar", "Короткий сигнал в начале и в конце записи.": "Yozish boshida va oxirida qisqa signal.", "Запускать при входе в систему": "Tizimga kirganda ishga tushirish", "Qalam сам появится в строке меню после включения Mac.": "Mac yoqilgach, Qalam menyu satrida oʻzi paydo boʻladi.", "Разрешения macOS": "macOS ruxsatlari", "Подробнее…": "Batafsil…", "Обновления": "Yangilanishlar", "На каком языке вы будете говорить. Быстро переключить можно и в меню значка Qalam в строке меню.": "Qaysi tilda gapirasiz. Tezda almashtirish uchun menyu satridagi Qalam belgisini bosing.", "Другие языки": "Boshqa tillar", "Скачиваются один раз (30–38 МБ) и потом работают без интернета.": "Bir marta yuklab olinadi (30–38 MB), keyin internetsiz ishlaydi.", "✓ Сохранено": "✓ Saqlandi", "Имена, компании и термины, которые должны распознаваться точно. По одному в строке.": "Aniq tanilishi kerak boʻlgan ismlar, kompaniyalar va atamalar. Har bir qatorga bittadan.", "← Основные": "← Asosiy", "Разрешения": "Ruxsatlar", "Qalam нужны три разрешения macOS. Их даёт сам владелец Mac, один раз. Это окно следит за ними и обновляется само.": "Qalam uchun macOSning uchta ruxsati kerak. Ularni Mac egasi bir marta beradi. Bu oyna ularni kuzatib, oʻzi yangilanadi.", "Всё готово — Qalam может работать. Окно закроется само.": "Hammasi tayyor — Qalam ishlashi mumkin. Oyna oʻzi yopiladi.", "Включили, а значок всё ещё ❌?": "Yoqdingiz, lekin belgi hali ham ❌?", "Для «Мониторинга ввода» macOS иногда требует перезапустить программу.": "«Input Monitoring» uchun macOS baʼzan dasturni qayta ishga tushirishni talab qiladi.", "Перезапустить Qalam": "Qalamni qayta ishga tushirish", "Последние 20 диктовок. Нажмите на текст, чтобы скопировать его.": "Oxirgi 20 ta diktovka. Nusxa olish uchun matnni bosing.", "Очистить историю": "Tarixni tozalash", "Узбекский + русский": "Oʻzbek + rus", "Смешанная речь: узбекский латиницей, русский кириллицей": "Aralash nutq: oʻzbekcha lotinda, ruscha kirillda", "Узбекский": "Oʻzbek tili", "Только узбекский, латиница": "Faqat oʻzbekcha, lotin yozuvi", "Русский": "Rus tili", "Только русский": "Faqat ruscha", "English": "Ingliz tili", "Только английский": "Faqat inglizcha", "Микрофон": "Mikrofon", "Чтобы Qalam слышал ваш голос.": "Qalam ovozingizni eshitishi uchun.", "Нажмите «Разрешить» — macOS спросит «Разрешить доступ к микрофону?», ответьте «Разрешить».": "«Ruxsat berish»ni bosing — macOS mikrofonga ruxsat soʻraydi, «Allow» (Разрешить) ni bosing.", "Мониторинг ввода": "Input Monitoring (Мониторинг ввода)", "Чтобы Qalam замечал нажатие клавиши диктовки.": "Qalam diktovka tugmasi bosilganini sezishi uchun.", "Универсальный доступ": "Accessibility (Универсальный доступ)", "Чтобы Qalam мог печатать текст в другие программы.": "Qalam boshqa dasturlarga matn yoza olishi uchun.", "Нажмите «Открыть настройки» — откроется нужный раздел.": "«Sozlamalarni ochish»ni bosing — kerakli boʻlim ochiladi.", "Найдите в списке <b>Qalam</b> и включите переключатель рядом.": "Roʻyxatdan <b>Qalam</b>ni toping va yonidagi tugmachani yoqing.", "macOS попросит пароль или Touch ID — подтвердите.": "macOS parol yoki Touch ID soʻraydi — tasdiqlang.", "Если программы нет в списке — нажмите «+» внизу, выберите Qalam в папке «Программы» и включите её.": "Agar dastur roʻyxatda boʻlmasa — pastdagi «+»ni bosing, «Applications» papkasidan Qalamni tanlang va yoqing.", "Вернитесь сюда — значок станет ✅ сам.": "Bu yerga qayting — belgi oʻzi ✅ boʻladi.", "Путь вручную: Системные настройки → Конфиденциальность и безопасность → ": "Qoʻlda: System Settings → Privacy & Security → ", "Все три разрешения даны ✅": "Uchala ruxsat ham berilgan ✅", "Дано {n} из 3 — нажмите «Подробнее…»": "3 tadan {n} tasi berilgan — «Batafsil…»ni bosing", "Разрешить": "Ruxsat berish", "Открыть настройки": "Sozlamalarni ochish", "Готово": "Tayyor", "Ничего не найдено": "Hech narsa topilmadi", "Скачан": "Yuklangan", " МБ": " MB", " · одним файлом с: ": " · bitta faylda: ", "Не удалось скачать: ": "Yuklab boʻlmadi: ", "Удалить": "Oʻchirish", "Повторить": "Qayta urinish", "Скачать": "Yuklab olish", "Версия ": "Versiya ", " · проверяю…": " · tekshirilmoqda…", " · у вас последняя версия": " · sizda eng soʻnggi versiya", "Проверить обновления": "Yangilanishni tekshirish", " · доступна версия ": " · yangi versiya bor: ", "Обновить": "Yangilash", " · скачиваю обновление…": " · yangilanish yuklanmoqda…", " · устанавливаю, Qalam перезапустится…": " · oʻrnatilmoqda, Qalam qayta ishga tushadi…", " · обновления не настроены": " · yangilanishlar sozlanmagan", "Зажмите ": "Bosib turing: ", " и говорите, или нажмите один раз — тогда ещё одно нажатие закончит запись. Esc отменяет.": " va gapiring, yoki bir marta bosing — keyingi bosish yozishni tugatadi. Esc bekor qiladi.", "Нажмите клавишу…": "Tugmani bosing…", "Нажмите F1–F19, ` или § либо Option, Command, Shift, Control, Fn. Esc — отмена.": "F1–F19, ` yoki § yoxud Option, Command, Shift, Control, Fn ni bosing. Esc — bekor qilish.", "Нажмите «Назначить…» и затем нужную клавишу": "«Tayinlash…»ni, soʻng kerakli tugmani bosing", "Пока пусто. Продиктуйте что-нибудь.": "Hozircha boʻsh. Biror narsa ayting.", "Скопировано": "Nusxa olindi", "Поиск: турецкий, немецкий, китайский…": "Qidiruv: turk, nemis, xitoy…", "Например:": "Masalan:", "Последние 20 диктовок. Нажмите на текст, чтобы скопировать его, или на ×, чтобы удалить.": "Oxirgi 20 ta diktovka. Nusxa olish uchun matnni, oʻchirish uchun × ni bosing.", "Очистить всё": "Hammasini tozalash", "Точно удалить всё?": "Rostdan hammasini oʻchirasizmi?", "Отмена": "Bekor qilish", "Всё готово — Qalam может работать.": "Hammasi tayyor — Qalam ishlashi mumkin."}, "en": {"Кириллица": "Cyrillic", "Латиница, старая": "Latin, old", "Латиница, новая": "Latin, new", "Узбекский + русский + английский": "Uzbek + Russian + English", "Смешанная речь: узбекский, русский и английский": "Mixed speech: Uzbek, Russian and English", "Только узбекский": "Uzbek only", "Узбекское письмо": "Uzbek script", "Каким алфавитом писать узбекский текст": "Which alphabet to write Uzbek in", "Новый алфавит (вступает в силу 22 апреля 2027 г.). Пример: ": "New alphabet (in force from 22 April 2027). Example: ", "Пример: ": "Example: ", "Действующий алфавит. Пример: ": "Current alphabet. Example: ", "голос → текст": "voice → text", "Основные": "General", "Язык": "Language", "Словарь": "Dictionary", "История": "History", "Клавиша диктовки и поведение программы.": "Dictation key and app behaviour.", "Клавиша диктовки": "Dictation key", "Нажмите «Назначить», затем нужную клавишу": "Click “Assign”, then press the key", "Назначить…": "Assign…", "Оформление": "Appearance", "Окно настроек и плашка записи": "Settings window and recording pill", "Светлое": "Light", "Тёмное": "Dark", "Как в системе": "System", "Язык программы": "App language", "Надписи в окне и в меню значка": "Text in this window and the menu bar menu", "Звуки": "Sounds", "Короткий сигнал в начале и в конце записи.": "A short sound at the start and end of recording.", "Запускать при входе в систему": "Open at login", "Qalam сам появится в строке меню после включения Mac.": "Qalam appears in the menu bar when your Mac starts.", "Разрешения macOS": "macOS permissions", "Подробнее…": "Details…", "Обновления": "Updates", "На каком языке вы будете говорить. Быстро переключить можно и в меню значка Qalam в строке меню.": "The language you will speak. You can also switch it quickly from the Qalam menu bar icon.", "Другие языки": "More languages", "Скачиваются один раз (30–38 МБ) и потом работают без интернета.": "Downloaded once (30–38 MB), then work offline.", "✓ Сохранено": "✓ Saved", "Имена, компании и термины, которые должны распознаваться точно. По одному в строке.": "Names, companies and terms that must be recognized exactly. One per line.", "← Основные": "← General", "Разрешения": "Permissions", "Qalam нужны три разрешения macOS. Их даёт сам владелец Mac, один раз. Это окно следит за ними и обновляется само.": "Qalam needs three macOS permissions. The Mac's owner grants them once. This window watches them and updates by itself.", "Всё готово — Qalam может работать. Окно закроется само.": "All set — Qalam is ready to work. This window will close by itself.", "Включили, а значок всё ещё ❌?": "Turned it on, but still ❌?", "Для «Мониторинга ввода» macOS иногда требует перезапустить программу.": "For Input Monitoring, macOS sometimes requires restarting the app.", "Перезапустить Qalam": "Restart Qalam", "Последние 20 диктовок. Нажмите на текст, чтобы скопировать его.": "The last 20 dictations. Click a text to copy it.", "Очистить историю": "Clear history", "Узбекский + русский": "Uzbek + Russian", "Смешанная речь: узбекский латиницей, русский кириллицей": "Mixed speech: Uzbek in Latin, Russian in Cyrillic", "Узбекский": "Uzbek", "Только узбекский, латиница": "Uzbek only, Latin script", "Русский": "Russian", "Только русский": "Russian only", "English": "English", "Только английский": "English only", "Микрофон": "Microphone", "Чтобы Qalam слышал ваш голос.": "So Qalam can hear your voice.", "Нажмите «Разрешить» — macOS спросит «Разрешить доступ к микрофону?», ответьте «Разрешить».": "Click “Allow” — macOS will ask for microphone access; answer “Allow”.", "Мониторинг ввода": "Input Monitoring", "Чтобы Qalam замечал нажатие клавиши диктовки.": "So Qalam notices the dictation key.", "Универсальный доступ": "Accessibility", "Чтобы Qalam мог печатать текст в другие программы.": "So Qalam can type text into other apps.", "Нажмите «Открыть настройки» — откроется нужный раздел.": "Click “Open Settings” — the right section opens.", "Найдите в списке <b>Qalam</b> и включите переключатель рядом.": "Find <b>Qalam</b> in the list and turn its switch on.", "macOS попросит пароль или Touch ID — подтвердите.": "macOS asks for your password or Touch ID — confirm.", "Если программы нет в списке — нажмите «+» внизу, выберите Qalam в папке «Программы» и включите её.": "If the app isn't listed — click “+” below, choose Qalam in Applications and turn it on.", "Вернитесь сюда — значок станет ✅ сам.": "Come back here — the mark turns ✅ by itself.", "Путь вручную: Системные настройки → Конфиденциальность и безопасность → ": "Manually: System Settings → Privacy & Security → ", "Все три разрешения даны ✅": "All three permissions granted ✅", "Дано {n} из 3 — нажмите «Подробнее…»": "{n} of 3 granted — click “Details…”", "Разрешить": "Allow", "Открыть настройки": "Open Settings", "Готово": "Done", "Ничего не найдено": "Nothing found", "Скачан": "Downloaded", " МБ": " MB", " · одним файлом с: ": " · same file as: ", "Не удалось скачать: ": "Download failed: ", "Удалить": "Remove", "Повторить": "Retry", "Скачать": "Download", "Версия ": "Version ", " · проверяю…": " · checking…", " · у вас последняя версия": " · you have the latest version", "Проверить обновления": "Check for updates", " · доступна версия ": " · version available: ", "Обновить": "Update", " · скачиваю обновление…": " · downloading the update…", " · устанавливаю, Qalam перезапустится…": " · installing, Qalam will restart…", " · обновления не настроены": " · updates are not set up", "Зажмите ": "Hold ", " и говорите, или нажмите один раз — тогда ещё одно нажатие закончит запись. Esc отменяет.": " and speak, or tap it once — the next tap ends recording. Esc cancels.", "Нажмите клавишу…": "Press a key…", "Нажмите F1–F19, ` или § либо Option, Command, Shift, Control, Fn. Esc — отмена.": "Press F1–F19, ` or §, or Option, Command, Shift, Control, Fn. Esc cancels.", "Нажмите «Назначить…» и затем нужную клавишу": "Click “Assign…”, then press the key", "Пока пусто. Продиктуйте что-нибудь.": "Nothing yet. Dictate something.", "Скопировано": "Copied", "Поиск: турецкий, немецкий, китайский…": "Search: Turkish, German, Chinese…", "Например:": "For example:", "Последние 20 диктовок. Нажмите на текст, чтобы скопировать его, или на ×, чтобы удалить.": "The last 20 dictations. Click a text to copy it, or × to delete it.", "Очистить всё": "Clear all", "Точно удалить всё?": "Really delete all?", "Отмена": "Cancel", "Всё готово — Qalam может работать.": "All set — Qalam is ready to work."}};
+let UI = "ru";
+const T = (ru) => (UI !== "ru" && DICT[UI] && DICT[UI][ru] != null) ? DICT[UI][ru] : ru;
+function applyI18n() {
+  document.documentElement.lang = UI;
+  document.querySelectorAll("[data-i]").forEach(e => { if (!e.dataset.ru) e.dataset.ru = e.textContent; e.textContent = T(e.dataset.ru); });
+  $("lsearch").placeholder = T("Поиск: турецкий, немецкий, китайский…");
+  $("dict").placeholder = T("Например:") + "\nUztelecom\nToshkent City";
+  document.querySelectorAll("#uilang button").forEach(b => b.classList.toggle("on", b.dataset.v === UI));
+}
+document.querySelectorAll("#uilang button").forEach(b => b.addEventListener("click", () => {
+  UI = b.dataset.v; applyI18n(); if (S) render(Object.assign({}, S, { ui: UI }));
+  send({ cmd: "ui_lang", v: b.dataset.v });
+}));
+
+let S = null, dictTimer = null, dictFocused = false;
+
+document.querySelectorAll("nav a").forEach(a => a.addEventListener("click", e => {
+  e.preventDefault();
+  document.querySelectorAll("nav a").forEach(x => x.classList.toggle("on", x === a));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === "p-" + a.dataset.p));
+}));
+document.querySelectorAll("[data-t]").forEach(el => el.addEventListener("change", () =>
+  send({ cmd: "toggle", name: el.dataset.t, v: el.checked })));
+document.querySelectorAll("#uzscript button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("#uzscript button").forEach(x => x.classList.toggle("on", x === b));
+  showScriptEx(b.dataset.v);
+  send({ cmd: "uz_script", v: b.dataset.v });
+}));
+function showScriptEx(v) {
+  const ex = { cyrl: "Ўзбекистон, шаҳар, чой, ғалаба", old: "Oʻzbekiston, shahar, choy, gʻalaba", new: "Özbekiston, şahar, çoy, ğalaba" };
+  $("uzscript-ex").textContent = T(v === "new" ? "Новый алфавит (вступает в силу 22 апреля 2027 г.). Пример: " : v === "cyrl" ? "Пример: " : "Действующий алфавит. Пример: ") + ex[v];
+}
+document.querySelectorAll("#theme button").forEach(b => b.addEventListener("click", () => {
+  document.documentElement.dataset.theme = b.dataset.v;
+  send({ cmd: "theme", v: b.dataset.v });
+}));
+$("capture").addEventListener("click", () => {
+  if (S && S.capturing) send({ cmd: "capture_cancel" });
+  else if (S && S.perms && S.perms.listen !== "ok") go("perm"); // без «Мониторинга ввода» клавишу не поймать
+  else send({ cmd: "capture" });
+});
+function go(p) {
+  document.querySelectorAll("nav a").forEach(x => x.classList.toggle("on", x.dataset.p === p));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === "p-" + p));
+}
+$("permgo").addEventListener("click", () => go("perm"));
+$("permback").addEventListener("click", () => go("main"));
+$("restart").addEventListener("click", () => send({ cmd: "restart" }));
+const PERMS = [
+  ["mic", "🎙", "Микрофон", "Чтобы Qalam слышал ваш голос.", "Микрофон",
+   "Нажмите «Разрешить» — macOS спросит «Разрешить доступ к микрофону?», ответьте «Разрешить»."],
+  ["listen", "⌨️", "Мониторинг ввода", "Чтобы Qalam замечал нажатие клавиши диктовки.", "Мониторинг ввода", ""],
+  ["access", "✍️", "Универсальный доступ", "Чтобы Qalam мог печатать текст в другие программы.", "Универсальный доступ", ""],
+];
+function steps(section) {
+  return `<ol style="margin:8px 0 0 18px;padding:0;line-height:1.6;color:var(--muted);font-size:12px">
+    <li>${T("Нажмите «Открыть настройки» — откроется нужный раздел.")}</li>
+    <li>${T("Найдите в списке <b>Qalam</b> и включите переключатель рядом.")}</li>
+    <li>${T("macOS попросит пароль или Touch ID — подтвердите.")}</li>
+    <li>${T("Если программы нет в списке — нажмите «+» внизу, выберите Qalam в папке «Программы» и включите её.")}</li>
+    <li>${T("Вернитесь сюда — значок станет ✅ сам.")}</li></ol>
+    <div style="font-size:11px;color:var(--muted);margin-top:4px">${T("Путь вручную: Системные настройки → Конфиденциальность и безопасность → ")}${section}.</div>`;
+}
+function renderPerms(p, seq, seen) {
+  if (seq > seen) { go("perm"); send({ cmd: "perm_seen", v: seq }); }
+  const n = ["mic", "listen", "access"].filter(k => p[k] === "ok").length;
+  $("permsum").textContent = p.ok ? T("Все три разрешения даны ✅") : T("Дано {n} из 3 — нажмите «Подробнее…»").replace("{n}", n);
+  $("permdone").style.display = p.ok ? "flex" : "none";
+  $("permdonetext").textContent = T(S && S.wizard ? "Всё готово — Qalam может работать. Окно закроется само." : "Всё готово — Qalam может работать.");
+  $("permrestart").style.display = p.ok ? "none" : "";
+  const box = $("permlist"); box.textContent = "";
+  PERMS.forEach(([k, ic, name0, why0, section0, ask0]) => {
+    const name = T(name0), why = T(why0), section = T(section0), askText = T(ask0);
+    const st = p[k], c = el("div", "card"), r = el("div", "row");
+    const left = el("div"); left.style.flex = "1";
+    left.innerHTML = `<div class="t">${st === "ok" ? "✅" : "❌"} ${ic} ${name}</div><div class="d">${why}</div>`;
+    if (st !== "ok") left.insertAdjacentHTML("beforeend", st === "ask" ? `<div class="d" style="margin-top:6px">${askText}</div>` : steps(section));
+    r.appendChild(left);
+    if (st !== "ok") {
+      const b = el("button", "primary", st === "ask" ? T("Разрешить") : T("Открыть настройки"));
+      b.addEventListener("click", () => send({ cmd: "perm_open", v: k }));
+      r.appendChild(b);
+    } else r.appendChild(el("span", "pct", T("Готово")));
+    r.style.alignItems = "flex-start"; c.appendChild(r); box.appendChild(c);
+  });
+}
+// «Очистить всё» — в два нажатия, чтобы не стереть историю случайно.
+let clearSure = null;
+function clearLabel() { $("clear").textContent = T(clearSure ? "Точно удалить всё?" : "Очистить всё"); $("clear").classList.toggle("sure", !!clearSure); }
+$("clear").addEventListener("click", () => {
+  if (clearSure) { clearTimeout(clearSure); clearSure = null; clearLabel(); send({ cmd: "clear_history" }); return; }
+  clearSure = setTimeout(() => { clearSure = null; clearLabel(); }, 3000); clearLabel();
+});
+$("dict").addEventListener("focus", () => dictFocused = true);
+$("dict").addEventListener("blur", () => {
+  dictFocused = false;
+  send({ cmd: "dict", text: $("dict").value });
+});
+$("dict").addEventListener("input", () => {
+  // сохраняем сразу (окно можно закрыть в любой момент), а «✓ Сохранено» показываем после паузы
+  send({ cmd: "dict", text: $("dict").value });
+  clearTimeout(dictTimer);
+  dictTimer = setTimeout(() => {
+    dictTimer = null;
+    $("saved").classList.add("show");
+    setTimeout(() => $("saved").classList.remove("show"), 1200);
+  }, 500);
+});
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+let lquery = "";
+// Состояние приходит часто (во время скачивания — каждые 0,4 с). Списки перестраиваем,
+// только когда их данные изменились, иначе клики и наведение «теряются».
+const memo = {};
+function changed(key, data) { const j = JSON.stringify(data); if (memo[key] === j) return false; memo[key] = j; return true; }
+$("lsearch").addEventListener("input", () => { lquery = $("lsearch").value.trim().toLowerCase(); renderDl(); });
+function renderDl() {
+  const s = S; if (!s || !s.catalog) return;
+  const box = $("dlangs");
+  const shape = s.catalog.map(i => [i.code, i.name, i.status, i.removable, i.error, i.with]);
+  if (!changed("dl", [UI, s.lang, lquery, shape])) {
+    // изменился только процент скачивания — двигаем полоску, не трогая кнопки
+    s.catalog.forEach(i => { if (i.status !== "loading") return;
+      const b = box.querySelector('[data-dl="' + i.code + '"]'); if (!b) return;
+      const pct = Math.round(i.progress * 100) + "%"; b.querySelector("i").style.width = pct; b.nextSibling.textContent = pct; });
+    return;
+  }
+  box.textContent = "";
+  const list = s.catalog.slice().sort((a, b) => a.name.localeCompare(b.name, UI))
+    .filter(i => !lquery || i.name.toLowerCase().includes(lquery) || i.code.startsWith(lquery));
+  if (!list.length) box.appendChild(el("div", "empty", T("Ничего не найдено")));
+  list.forEach(i => {
+    const ready = i.status === "ready";
+    const r = el("div", "row lang" + (ready ? "" : " off") + (s.lang === i.code ? " on" : ""));
+    const l = el("div", "l"); const t = el("div");
+    t.appendChild(el("div", "t", i.name));
+    let d = ready ? T("Скачан") : i.mb + T(" МБ");
+    if (i.with.length) d += T(" · одним файлом с: ") + i.with.join(", ");
+    t.appendChild(el("div", "d", d));
+    if (i.status === "failed") t.appendChild(el("div", "err", T("Не удалось скачать: ") + i.error));
+    l.appendChild(t); r.appendChild(l);
+    const act = el("div", "dl-act");
+    if (i.status === "loading") {
+      const b = el("div", "bar"); b.dataset.dl = i.code; const f = el("i"); f.style.width = Math.round(i.progress * 100) + "%"; b.appendChild(f);
+      act.appendChild(b); act.appendChild(el("span", "pct", Math.round(i.progress * 100) + "%"));
+    } else if (ready) {
+      if (i.removable) {
+        const del = el("button", null, T("Удалить"));
+        del.addEventListener("click", (e) => { e.stopPropagation(); send({ cmd: "remove_lang", v: i.code }); });
+        act.appendChild(del);
+      }
+      act.appendChild(el("span", "radio"));
+      r.addEventListener("click", () => send({ cmd: "lang", v: i.code }));
+    } else {
+      const b = el("button", "primary", (i.status === "failed" ? T("Повторить") : T("Скачать")) + " (" + i.mb + T(" МБ") + ")");
+      b.addEventListener("click", (e) => { e.stopPropagation(); send({ cmd: "download", v: i.code }); });
+      act.appendChild(b);
+    }
+    r.appendChild(act); box.appendChild(r);
+  });
+}
+function renderUpd(u) {
+  if (!u) return;
+  const info = $("updinfo"), act = $("updact"); act.textContent = "";
+  let d = T("Версия ") + u.version;
+  const btn = (text, cmd, primary) => { const b = el("button", primary ? "primary" : null, text); b.addEventListener("click", () => send({ cmd })); act.appendChild(b); };
+  if (u.state === "checking") { d += T(" · проверяю…"); }
+  else if (u.state === "uptodate") { d += T(" · у вас последняя версия"); btn(T("Проверить обновления"), "check_update"); }
+  else if (u.state === "available") {
+    d += T(" · доступна версия ") + u.info.version + " (" + u.info.mb + T(" МБ") + ")";
+    if (u.info.notes) d += ". " + u.info.notes;
+    btn(T("Обновить"), "install_update", true);
+  } else if (u.state === "downloading") {
+    d += T(" · скачиваю обновление…");
+    const b = el("div", "bar"); const f = el("i"); f.style.width = Math.round(u.info.progress * 100) + "%"; b.appendChild(f);
+    act.appendChild(b); act.appendChild(el("span", "pct", Math.round(u.info.progress * 100) + "%"));
+  } else if (u.state === "installing") { d += T(" · устанавливаю, Qalam перезапустится…"); }
+  else if (u.state === "failed") { d += " · " + u.info.error; btn(T("Повторить"), "check_update"); }
+  else if (!u.configured) { d += T(" · обновления не настроены"); }
+  else { btn(T("Проверить обновления"), "check_update"); }
+  info.textContent = d;
+}
+function render(s) {
+  S = s;
+  if (s.ui && s.ui !== UI || !document.documentElement.lang) { UI = s.ui || "ru"; applyI18n(); }
+  $("status").textContent = s.status;
+  document.documentElement.dataset.theme = s.theme;
+  document.querySelectorAll("#theme button").forEach(b => b.classList.toggle("on", b.dataset.v === s.theme));
+  $("tip").textContent = "";
+  $("tip").append(T("Зажмите "));
+  $("tip").appendChild(el("b", null, s.key_name));
+  $("tip").append(T(" и говорите, или нажмите один раз — тогда ещё одно нажатие закончит запись. Esc отменяет."));
+  $("sdot").className = "dot" + (s.state === "warn" ? " warn" : s.state === "rec" ? " rec" : "");
+  $("keycap").textContent = s.capturing ? T("Нажмите клавишу…") : s.key_name;
+  $("keycap").classList.toggle("wait", s.capturing);
+  $("capture").textContent = T(s.capturing ? "Отмена" : "Назначить…");
+  $("capture").classList.toggle("primary", !s.capturing);
+  document.querySelectorAll("#uilang button").forEach(b => b.classList.toggle("on", b.dataset.v === UI));
+  $("keyhint").textContent = s.capturing ? T("Нажмите F1–F19, ` или § либо Option, Command, Shift, Control, Fn. Esc — отмена.") : T("Нажмите «Назначить…» и затем нужную клавишу");
+  document.querySelectorAll("[data-t]").forEach(i => i.checked = !!s[i.dataset.t]);
+  const ls = $("langs");
+  if (changed("langs", [UI, s.lang])) { ls.textContent = "";
+  Object.keys(LANG_INFO).forEach(code => {
+    const [flag, name0, desc0] = LANG_INFO[code], name = T(name0), desc = T(desc0);
+    const r = el("div", "row lang" + (s.lang === code ? " on" : ""));
+    const l = el("div", "l");
+    l.appendChild(el("span", "flag", flag));
+    const t = el("div"); t.appendChild(el("div", "t", name)); t.appendChild(el("div", "d", desc));
+    l.appendChild(t); r.appendChild(l); r.appendChild(el("span", "radio"));
+    r.addEventListener("click", () => send({ cmd: "lang", v: code }));
+    ls.appendChild(r);
+  }); }
+  $("uzscript-card").style.display = (s.lang === "mixed" || s.lang === "uz") ? "" : "none";
+  document.querySelectorAll("#uzscript button").forEach(b => b.classList.toggle("on", b.dataset.v === (s.uz_script || "old")));
+  showScriptEx(s.uz_script || "old");
+  if (changed("upd", [UI, s.update])) renderUpd(s.update);
+  if (changed("perms", [UI, s.perms, s.perm_seq, s.perm_seen, s.wizard])) renderPerms(s.perms, s.perm_seq, s.perm_seen);
+  renderDl();
+  if (!dictFocused) $("dict").value = s.dict;
+  const h = $("hist");
+  if (changed("hist", [UI, s.history])) { h.textContent = "";
+  if (!s.history.length) h.appendChild(el("div", "empty", T("Пока пусто. Продиктуйте что-нибудь.")));
+  s.history.forEach((text, i) => {
+    const r = el("div", "hist", text);
+    const del = el("button", "del", "×"); del.title = T("Удалить");
+    del.addEventListener("click", (e) => { e.stopPropagation(); r.remove(); send({ cmd: "remove_history", i, text }); });
+    r.appendChild(del);
+    r.addEventListener("click", () => {
+      send({ cmd: "copy", i, text });
+      const m = el("span", "copied", T("Скопировано")); r.appendChild(m); setTimeout(() => m.remove(), 1200);
+    });
+    h.appendChild(r);
+  }); }
+  $("clear").style.display = s.history.length ? "" : "none"; clearLabel();
+}
+send({ cmd: "ready" });
+</script>
+</body>
+</html>

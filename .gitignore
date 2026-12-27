@@ -1,0 +1,21 @@
+# сборка
+/target/
+/dist/
+*.dmg
+# резервные копии
+/bak*/
+/src.bak*/
+*.bak*
+*.pre-*
+# движок клонирует install.sh (GPL-3.0, github.com/dkaraush/tinyasr)
+/tinyasr/
+# модели и данные пользователя
+*.tzf
+*.tzf.gz
+*.onnx
+*.f32
+# секреты — никогда не коммитить
+update_token
+*.token
+.env
+.DS_Store
