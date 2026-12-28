@@ -7,21 +7,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://worldgir.uz/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://worldgir.uz/">
-<meta property="og:title" content="Приложения Worldgir"><meta property="og:description" content="Qalam печатает под диктовку на узбекском и русском. QalamBox скоро."><meta property="og:image" content="https://worldgir.uz/qalam/icon.png">
+<meta property="og:title" content="Приложения Worldgir"><meta property="og:description" content="Qalam печатает под диктовку на узбекском, русском и английском. QalamBox скоро."><meta property="og:image" content="https://worldgir.uz/og.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
 <style>
-:root{color-scheme:light;--night:#101B3D;--tif:#2CC9C0;--pink:#F472B6}
+:root{color-scheme:dark;--night:#101B3D;--tif:#2CC9C0;--pink:#F472B6}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#fff;color:var(--night);font:500 18px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:#0B1430;color:#fff;font:500 18px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
 h1,h2,p{margin:0}
-:focus-visible{outline:3px solid var(--night);outline-offset:3px}
+:focus-visible{outline:3px solid var(--tif);outline-offset:3px}
 header,footer{padding:0 max(5vw,16px)}
 .in{max-width:1240px;margin:0 auto}
 .bar{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
 .bar b{font-size:24px;font-weight:800;letter-spacing:-.03em}
-.lang{display:flex;background:#E6EAF4;border-radius:12px;padding:3px}
-.lang button{border:0;background:none;font:700 15px Manrope,system-ui,sans-serif;color:var(--night);min-width:44px;height:40px;border-radius:9px;cursor:pointer}
-.lang [aria-pressed=true]{background:var(--night);color:#fff}
+.lang{display:flex;background:#1B2850;border-radius:12px;padding:3px}
+.lang button{border:0;background:none;font:700 15px Manrope,system-ui,sans-serif;color:#D7DEEF;min-width:44px;height:40px;border-radius:9px;cursor:pointer}
+.lang [aria-pressed=true]{background:#fff;color:var(--night)}
 h1{font-size:clamp(38px,6vw,68px);font-weight:800;line-height:1.04;letter-spacing:-.035em;max-width:13em;padding:clamp(28px,5vw,72px) 0 clamp(32px,5vw,64px);text-wrap:balance}
 .app{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:430px;overflow:hidden}
 .app .t{padding:clamp(40px,6vw,88px) max(5vw,16px);padding-left:max(5vw,16px,calc((100vw - 1240px)/2));align-self:center}
@@ -30,11 +30,11 @@ h2{font-size:clamp(44px,6.5vw,84px);font-weight:800;line-height:1;letter-spacing
 .go{display:inline-flex;align-items:center;min-height:54px;padding:0 28px;border-radius:14px;background:var(--night);color:#fff;font-weight:700;text-decoration:none}
 .go:hover{background:#26376D}
 .soon{display:inline-flex;align-items:center;min-height:54px;font-weight:700;font-size:20px;color:var(--pink)}
-.q{background:var(--tif)}.b{background:var(--night);color:#fff}.b p{color:#CDD5EC}
+.app.q{min-height:min(680px,78svh);background:#16244f url(sky.jpg) center/cover}.q .t{align-self:start}.q .go{background:var(--tif);color:var(--night)}.q .go:hover{background:#5BDCD4}.q .t{grid-column:1/-1;width:100%;background:linear-gradient(#0b1430,#0b143080 60%,#0b143000)}.q p{color:#E8EDF8}.b{background:#0B1430;color:#fff}.b p{color:#CDD5EC}
 .pic{position:relative}
 .pic svg{position:absolute;inset:0;width:100%;height:100%}
-footer{font-size:16px;color:#4A5474}footer .in{padding:32px 0}
-@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.pic{height:270px;order:-1}.app .t{padding-top:32px}}
+footer{font-size:16px;color:#C9D3EA}footer .in{padding:32px 0}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.pic{height:270px;order:-1}.app .t{padding-top:32px}.app.q{min-height:600px;background-position:88% 100%}}
 </style>
 </head>
 <body>
@@ -43,8 +43,7 @@ footer{font-size:16px;color:#4A5474}footer .in{padding:32px 0}
 <h1 data-t="h">Приложения, которые понимают узбекский и русский</h1>
 </div></header>
 <main>
-<section class="app q"><div class="t"><h2>Qalam</h2><p data-t="q">Говорите, а Qalam печатает: в Telegram, почте, документах. Работает на Mac без интернета.</p><a class="go" id="qa" href="qalam/" data-t="qg">Открыть Qalam</a></div>
-<div class="pic" aria-hidden="true"><svg viewBox="0 0 560 430" preserveAspectRatio="xMidYMid slice"><g transform="translate(75 -40) scale(6.6)"><path fill="#1B9F98" d="M57 9 72 13 48 60 33 57Z"/><path fill="#101B3D" d="M5 9A9.6 9.6 0 0 0 22.33 9 9.6 9.6 0 0 0 39.67 9 9.6 9.6 0 0 0 57 9L33.6 56.2Q32 59 30.4 56.2Z"/><path fill="#fff" d="M21.5 32.5Q32 26.5 42.5 32.5L32 52Z"/></g><path d="M24 372q32-34 62 0t62 0 62 0 62-14" fill="none" stroke="#101B3D" stroke-width="13" stroke-linecap="round"/></svg></div></section>
+<section class="app q"><div class="t"><h2>Qalam</h2><p data-t="q">Говорите, а Qalam печатает: в Telegram, почте, документах. Работает на Mac без интернета.</p><a class="go" id="qa" href="qalam/" data-t="qg">Открыть Qalam</a></div></section>
 <section class="app b"><div class="t"><h2>QalamBox</h2><p data-t="b">Записывает совещание и превращает его в текст: кто что сказал, с поиском по всем встречам.</p><span class="soon" data-t="bs">Скоро</span></div>
 <div class="pic" aria-hidden="true"><svg viewBox="0 0 560 430" preserveAspectRatio="xMidYMid slice" id="w"></svg></div></section>
 </main>
