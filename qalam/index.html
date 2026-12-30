@@ -3,178 +3,340 @@
 <head>
 <meta charset="utf-8">
 <title>Qalam: диктовка для Mac</title>
-<meta name="description" content="Диктовка для Mac: узбекский, русский и английский в одной фразе, без переключения и без интернета.">
+<meta name="description" content="Диктовка для Mac на узбекском, русском и вперемешку. Зажмите клавишу, говорите, и текст появится там, где стоит курсор. Без интернета.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0B1430">
+<meta name="theme-color" content="#101B3D">
 <link rel="canonical" href="https://worldgir.uz/qalam/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://worldgir.uz/qalam/">
-<meta property="og:title" content="Qalam: говорите, а текст печатается сам"><meta property="og:description" content="Диктовка для Mac на узбекском, русском и английском, без переключения и без интернета."><meta property="og:image" content="https://worldgir.uz/og.jpg">
+<meta property="og:title" content="Qalam: говорите, а текст печатается сам"><meta property="og:description" content="Диктовка для Mac на узбекском, русском и английском, без переключения и без интернета."><meta property="og:image" content="https://worldgir.uz/qalam/og.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23101B3D'/%3E%3Cg transform='translate(12 11) scale(.63)'%3E%3Cpath fill='%23fff' d='M5 9A9.6 9.6 0 0 0 22.3 9 9.6 9.6 0 0 0 39.7 9 9.6 9.6 0 0 0 57 9L33.6 56.2Q32 59 30.4 56.2Z'/%3E%3Cpath fill='%232CC9C0' d='M21.5 32.5Q32 26.5 42.5 32.5L32 52Z'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+// Класс gl включает прозрачные фоны под холст. Без WebGL страница остаётся на обычном CSS.
+try{const c=document.createElement('canvas');if(c.getContext('webgl2'))document.documentElement.classList.add('gl')}catch{}
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('still');
+</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-<link rel="modulepreload" href="js/scene.js"><link rel="modulepreload" href="js/sky.js"><link rel="modulepreload" href="js/plane.js"><link rel="modulepreload" href="vendor/three.module.min.js">
-<link rel="stylesheet" href="style.css">
+<style>
+@font-face{font-family:Manrope;src:url(fonts/manrope-latin.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Manrope;src:url(fonts/manrope-latin-ext.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB}
+@font-face{font-family:Manrope;src:url(fonts/manrope-cyrillic.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Manrope;src:url(fonts/manrope-cyrillic-ext.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0460-048F,U+0492-04AF,U+04B2-052F}
+:root{--night:#101B3D;--deep:#0B1430;--tif:#2CC9C0;--rec:#FF5A5F;--soft:#46506F;--pad:max(6vw,20px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+.still{scroll-behavior:auto}
+body{margin:0;position:relative;background:#101B3D;color:var(--night);font:500 18px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+h1{font-size:clamp(38px,5.1vw,74px);font-weight:800;line-height:1.02;letter-spacing:-.035em;text-wrap:balance}
+h2{font-size:clamp(31px,4.1vw,58px);font-weight:800;line-height:1.05;letter-spacing:-.032em;text-wrap:balance}
+h3{font-size:clamp(22px,2vw,28px);font-weight:800;line-height:1.2;letter-spacing:-.02em}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--tif);outline-offset:4px;border-radius:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#stage{position:absolute;inset:0;overflow:clip;pointer-events:none;z-index:0}
+#stage canvas{position:absolute;left:0;top:0;display:block;will-change:transform}
+header,main,footer{position:relative;z-index:1}
+.in{max-width:1220px;margin:0 auto}
+section,.hero,footer{padding-inline:var(--pad)}
+.soft{color:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:0 30px;border-radius:16px;background:var(--tif);color:var(--night);font-weight:800;font-size:18px;text-decoration:none;white-space:nowrap;transition:background .2s}
+.btn:hover{background:#5FE0D8}
+
+/* Первый экран */
+.hero{color:#fff;min-height:max(100svh,700px);display:flex;flex-direction:column}
+.hero>.in{width:100%;flex:1;display:flex;flex-direction:column}
+nav{display:flex;align-items:center;gap:30px;padding:20px 0;font-size:16px;font-weight:600}
+nav a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{color:var(--tif)}
+.logo{font-weight:800;font-size:24px;letter-spacing:-.03em;gap:9px;margin-right:auto}
+.logo svg{width:29px;height:29px}
+.lang{display:flex;background:#ffffff1c;border-radius:13px;padding:3px}
+.lang button{border:0;background:none;color:#fff;border-radius:10px;min-width:46px;height:44px;font-weight:700;font-size:15px}
+.lang [aria-pressed=true]{background:#fff;color:var(--night)}
+.scene1{flex:1;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:40px;padding:clamp(16px,4.6vh,52px) 0 34px}
+.say p{color:#CFD7EC;font-size:19px;max-width:31em;margin:22px 0 26px;text-wrap:pretty}
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;color:#CFD7EC;font-size:16px}
+#band{grid-column:1;min-height:190px;margin-top:30px;font-weight:700;font-size:22px;color:#fff}
+#rest{grid-column:2;grid-row:1/3;align-self:end;justify-self:start;width:2px;height:2px;margin:0 0 195px 0}
+.hold{grid-column:2;grid-row:2;align-self:end;justify-self:end;width:min(330px,100%);text-align:left}
+#key{width:100%;height:92px;border:0;border-radius:18px;background:var(--tif);color:var(--night);display:flex;align-items:center;gap:16px;padding:0 24px;font-weight:800;font-size:19px;text-align:left;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .09s}
+.gl #key{background:none}
+#key i{font-style:normal;font-size:30px;line-height:1}
+#key b{width:11px;height:11px;border-radius:50%;background:var(--rec);margin-left:auto;opacity:0}
+.rec #key{transform:translate(1px,4px) scale(.985)}.rec #key b{opacity:1}
+#hint{font-size:15px;line-height:1.45;color:#B4BFDC;margin-top:16px}
+.gl #out{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.gl .n67t{position:absolute;opacity:0}
+.fb{display:block}.gl .fb{display:none}
+.hero .fb.big{position:absolute;right:6vw;top:16%;width:min(34vw,420px);opacity:.96}
+
+/* Бумага */
+.lip{height:calc(100vw*.317/3 + 60px)}
+main>section{padding-block:clamp(60px,8vw,110px)}
+html:not(.gl) main>section:not(#start),html:not(.gl) .lip,html:not(.gl) .fly,html:not(.gl) .vend{background:#F7F8FB}
+html:not(.gl) .lip,html:not(.gl) .fly{height:40px}
+.fly{height:4vh}
+.lede{max-width:33em;margin-top:22px;font-size:20px}
+#use h2{max-width:13em}
+.rows{margin-top:clamp(60px,6.5vw,96px);display:grid;gap:clamp(100px,9.5vw,146px)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:clamp(60px,12vw,170px);align-items:center}
+.row:nth-child(even) .sample{order:-1}
+.row p.soft{margin-top:12px;max-width:27em}
+.sample{font-size:clamp(20px,1.75vw,25px);line-height:1.42;font-weight:650;padding:6px}
+.sample .q{color:var(--soft);font-weight:500;margin-bottom:14px}
+.sample b{display:block;font-weight:800;margin-bottom:10px;letter-spacing:-.01em}
+.sample li{padding-left:62px;min-height:44px;margin-bottom:20px;display:flex;align-items:center}
+.sample .send{display:block;width:44px;height:44px;margin:16px 6px 2px auto;font-style:normal;text-align:center;line-height:44px;font-size:24px}
+html:not(.gl) .sample{border:4px solid var(--tif);border-radius:26px;padding:26px}
+
+/* Клавиша и алфавиты: обычные разделы, сцены идут по времени */
+.paperroom{height:clamp(240px,27vw,390px);margin:clamp(14px,2vw,30px) 0;position:relative}
+#room2{height:clamp(230px,26vw,370px)}
+#hkey{position:absolute;left:0;top:50%;width:112px;height:88px;margin-top:-44px;display:grid;place-items:center;font-size:36px;font-weight:600;line-height:1;border-radius:16px}
+html:not(.gl) #hkey{background:#fff;box-shadow:0 8px 20px #101b3d33}
+.paperroom .fb{position:absolute;left:150px;top:50%;transform:translateY(-50%);font-size:clamp(24px,4vw,56px);font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:44px}
+.steps li{transition:border-color .3s;border-top:3px solid #101b3d1f;padding-top:18px}
+.steps li.on{border-color:var(--tif)}
+.steps p{margin-top:6px;color:var(--soft);font-size:17px}
+#abc h2{max-width:15em}#abc .lede{margin-top:16px}
+.abcfoot{display:grid;grid-template-columns:auto 1fr;gap:20px 48px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:#101b3d12;border-radius:16px;padding:4px}
+.seg button{border:0;background:none;border-radius:12px;min-height:48px;padding:0 20px;font-weight:700;font-size:17px;white-space:nowrap}
+.seg [aria-pressed=true]{background:var(--night);color:#fff}
+#scr{font-size:20px;font-weight:600;min-height:62px;display:flex;align-items:center}
+
+#again{border:0;background:#101b3d12;border-radius:12px;min-height:44px;padding:0 18px;font-weight:700;font-size:16px}
+#again:hover{background:#101b3d1f}
+.hhead{display:flex;flex-wrap:wrap;gap:16px 30px;align-items:center;justify-content:space-between}
+.watch{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(32px,5vw,76px);align-items:center;margin-top:clamp(56px,7vw,100px)}
+.watch h3{font-size:clamp(28px,3.1vw,44px);line-height:1.08;letter-spacing:-.03em;text-wrap:balance}.watch p.soft{margin-top:16px}
+.vid{margin:0;width:100%}
+.scr{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#E9F3F6;box-shadow:0 2px 6px #101b3d22,0 24px 50px -14px #101b3d55}
+.scr video{display:block;width:100%;height:100%;object-fit:cover}
+.scr button{position:absolute;inset:0;width:100%;border:0;background:none;color:var(--night);display:grid;align-content:end;justify-items:start;padding:clamp(12px,2vw,24px)}
+.scr button[hidden]{display:none}
+.scr button span{display:flex;align-items:center;gap:12px;min-height:60px;padding:0 22px 0 70px;border-radius:30px;background:#fff;font-size:18px;box-shadow:0 8px 24px #0b143059}
+.scr button em{font-style:normal;color:var(--soft);font-variant-numeric:tabular-nums}
+.scr button i{position:absolute;left:clamp(12px,2vw,24px);bottom:clamp(12px,2vw,24px);width:48px;height:48px;margin:6px;border-radius:50%;background:var(--tif);transition:transform .25s}
+.scr button i::after{content:"";position:absolute;left:18px;top:14px;border:solid transparent;border-width:10px 0 10px 16px;border-left-color:var(--night)}
+.scr button:hover i{transform:scale(1.1)}
+.scr button:focus-visible{outline-offset:-6px;border-radius:20px}
+.verr{padding-top:10px}
+#bar{position:fixed;z-index:5;left:0;right:0;top:0;background:var(--night);color:#fff;padding-inline:var(--pad);transform:translateY(-105%);visibility:hidden;transition:transform .28s,visibility 0s .28s}
+#bar.on{transform:none;visibility:visible;transition:transform .28s}
+#bar .in{display:flex;align-items:center;gap:26px;min-height:64px;font-size:16px;font-weight:600}
+#bar a:not(.btn):not(.l),#bar a.l{text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+#bar a:not(.btn):hover{color:var(--tif)}
+#bar .btn{min-height:46px;padding:0 20px;font-size:16px;border-radius:13px}
+.sh{display:none}
+section{scroll-margin-top:20px}
+.still #bar{transition:none}
+
+/* Живая проба */
+.win{margin-top:clamp(30px,3.4vw,48px);background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 0 0 1px #101b3d14,0 2px 6px #101b3d1c,0 30px 60px -18px #101b3d59}
+.wt{display:flex;align-items:center;gap:8px;height:46px;padding:0 18px;background:#EEF1F7;color:var(--soft);font-size:15px;font-weight:700}
+.wt i{width:12px;height:12px;border-radius:50%;background:#C3CADB}.wt span{margin:0 auto;transform:translateX(-26px)}
+#note{display:block;width:100%;height:clamp(190px,19vw,270px);resize:none;border:0;padding:clamp(20px,2.4vw,34px);background:none;color:var(--night);font:600 clamp(20px,2vw,28px)/1.45 Manrope,system-ui,sans-serif;caret-color:var(--tif);outline:0}
+#note::placeholder{color:#7A849F;opacity:1;font-weight:500}
+.win:focus-within{box-shadow:0 0 0 3px var(--tif),0 30px 60px -18px #101b3d59}
+.wb{display:flex;align-items:center;gap:14px 22px;padding:14px;border-top:1px solid #101b3d14}
+#talk{flex:none;display:flex;align-items:center;gap:12px;min-height:58px;padding:0 26px 0 20px;border:0;border-radius:15px;background:var(--tif);font-weight:800;font-size:18px;transition:background .2s}
+#talk:hover{background:#5FE0D8}#talk:disabled{background:#DDE3EE;cursor:default}
+#talk i{width:14px;height:14px;border-radius:50%;background:var(--night);box-shadow:0 0 0 calc(var(--v,0)*14px) #ffffff66;transition:box-shadow .08s}
+[data-s=rec] #talk{background:var(--night);color:#fff}[data-s=rec] #talk i{background:var(--rec);border-radius:4px;box-shadow:0 0 0 calc(var(--v,0)*14px) #ff5a5f55}
+#lmsg{font-size:16px;line-height:1.4;color:var(--soft)}
+#lbar{height:4px;background:#101b3d14}#lbar i{display:block;height:100%;width:0;background:var(--tif);transition:width .2s}#lbar[hidden]{display:none}
+#try{padding-bottom:clamp(30px,4vw,60px)}#try .note{max-width:46em}
+html:not(.gl) main>section#try{padding-top:60px}
+.mine{display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:700;font-size:16px;text-underline-offset:5px}.mine:hover{color:var(--tif)}
+
+/* Приватность */
+#privacy .in{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(80px,10vw,150px);align-items:center;padding-block:40px}
+.out{margin-top:44px}
+.out b{display:block;font-size:22px;font-weight:800}
+.note{margin-top:28px;font-size:16px;line-height:1.5}
+.mac{color:#fff;border-radius:22px;padding:clamp(26px,3vw,44px);margin-bottom:26px}
+html:not(.gl) .mac{background:var(--night);outline:5px solid var(--tif);outline-offset:22px}
+.mac h3{margin-bottom:26px}
+.mac li{padding:17px 0;border-top:1px solid #ffffff26;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:6px 22px;align-items:baseline}
+.mac li span{font-weight:700;font-size:19px}.mac small{font-size:16px;color:#C6D0EA}
+
+/* Языки */
+.two{display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(56px,9vw,130px);align-items:center}
+.defs{display:grid;gap:22px;margin-top:36px}
+dt{font-weight:800;font-size:19px}dd{color:var(--soft);font-size:17px}
+.shot{width:100%;height:auto;display:block;border-radius:18px;box-shadow:0 2px 6px #101b3d22,18px 34px 60px -14px #101b3d55}
+.more{display:grid;grid-template-columns:minmax(260px,.8fr) 1.2fr;gap:clamp(40px,7vw,100px);align-items:center;margin:clamp(110px,12vw,170px) 0 clamp(60px,8vw,110px)}
+#n67{height:clamp(190px,21vw,300px);font-weight:800;font-size:170px;line-height:1;color:var(--night)}
+.more h3{margin-bottom:14px}
+.also{display:grid;grid-template-columns:repeat(4,1fr);gap:34px}
+html:not(.gl) #room2{display:none}html:not(.gl) .vend{height:30px}html:not(.gl) .sample li{padding-left:0}html:not(.gl) .abcfoot{margin-top:30px}
+
+/* Вопросы */
+#faq .in{display:grid;grid-template-columns:.62fr 1.38fr;gap:clamp(40px,8vw,120px);align-items:start}
+summary{cursor:pointer;font-weight:750;font-size:20px;line-height:1.35;padding:20px 44px 20px 0;list-style:none;position:relative;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:6px;top:28px;width:11px;height:11px;border:solid var(--night);border-width:0 3px 3px 0;border-radius:2px;transform:rotate(45deg);transition:transform .2s}
+details[open] summary::after{transform:translateY(5px) rotate(225deg)}
+details{border-bottom:1px solid #101b3d24}details p{color:var(--soft);padding:0 44px 24px 0;max-width:38em}
+.vend{height:calc(max(38vw,190px) + 40px)}
+
+/* Финал */
+#start,footer{color:#fff}
+#start{padding-top:clamp(70px,9vw,130px)}
+.fin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;min-height:600px}
+.fin h2{font-size:clamp(36px,5vw,72px)}
+.fin p{color:#CFD7EC;max-width:27em}
+.fin .get{margin:26px 0 80px}
+.fin .btn{min-height:68px;padding:0 38px;font-size:21px;border-radius:20px;margin-left:16px}
+.winb{margin-top:62px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.winb b{font-size:19px}
+#dot{align-self:end;width:2px;height:2px;margin:0 0 150px 9%}
+.install p{color:#CFD7EC;margin-top:16px}
+.inst{display:grid;grid-template-columns:repeat(4,1fr);gap:34px;margin-top:60px;counter-reset:i}
+.inst li{border-top:2px solid #ffffff2e;padding-top:18px}
+.inst b{display:block;font-size:19px;margin-bottom:8px}.inst span{color:#CFD7EC;font-size:16px;line-height:1.5;display:block}
+footer{padding-block:34px 44px;font-size:15px;color:#CFD7EC}
+footer .in{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:center;border-top:1px solid #ffffff24;padding-top:22px}
+footer a{display:inline-flex;align-items:center;min-height:44px;color:#fff}
+footer .logo{color:#fff;text-decoration:none;margin-right:6px}
+
+html:not(.gl) #again{display:none}.still #again{display:none}
+@media (max-width:1080px){nav .l,#bar .in a.l{display:none}.also,.inst{grid-template-columns:1fr 1fr}}
+@media (max-width:820px){
+body{font-size:17px}
+nav{padding:12px 0}#bar .in{gap:10px;min-height:60px}#bar .btn{padding:0 14px}.lg{display:none}.sh{display:inline}.watch{grid-template-columns:1fr;gap:28px}.install{margin-top:20px}
+.scene1{display:flex;flex-direction:column;padding:6px 0 26px}
+.say p{font-size:17px;line-height:1.45;margin:14px 0 18px}
+.say .btn{width:100%}.go{gap:8px;font-size:15px}
+#rest{align-self:flex-start;margin:max(132px,31vw) 0 0 50%}
+#band{margin-top:14px;min-height:max(170px,26vw);width:100%}
+.hold{width:100%;margin-top:14px}#key{height:78px}#hint{margin-top:14px;font-size:14px}
+.hero .fb.big{display:none}
+.lede{font-size:18px}
+.row{grid-template-columns:1fr;gap:56px}.row:nth-child(even) .sample{order:0}.row .sample{order:-1!important}
+.rows{gap:112px}.sample{margin-inline:14px;font-size:20px}
+.fly{height:0}
+.steps{grid-template-columns:1fr;gap:18px}
+.scr button span{min-height:44px;padding:0 16px 0 50px;font-size:16px}.scr button i{width:34px;height:34px;margin:5px}.scr button i::after{left:13px;top:9px;border-width:8px 0 8px 12px}#room1{height:300px;margin-bottom:34px}.wb{flex-direction:column;align-items:stretch}#talk{justify-content:center}#lmsg{text-align:center}#hkey{width:84px;height:68px;font-size:28px;top:0;margin-top:14px}
+.paperroom .fb{left:0}
+.abcfoot{grid-template-columns:1fr;gap:12px}.seg{flex-wrap:nowrap;gap:2px}.seg button{padding:0 9px;font-size:14px;flex:1 1 auto}
+#scr{font-size:17px}
+#privacy .in,.two,.more,#faq .in,.fin{grid-template-columns:1fr}
+#privacy .in{gap:124px}.mac{margin-inline:12px;padding:24px 20px}.mac li{grid-template-columns:1fr}
+.two{gap:70px}.shot{width:calc(100% - 20px);margin-inline:10px}
+#n67{height:190px}.more{margin-top:90px;gap:24px}
+#faq .in{gap:16px}
+.also,.inst{grid-template-columns:1fr;gap:24px}
+.fin{min-height:0;gap:0}.fin .btn{width:calc(100% - 28px);margin-left:14px;padding:0}.fin .get{margin:24px 0 46px}.winb{margin-top:50px}
+#dot{align-self:auto;margin:max(270px,50vw) 0 40px 34%}
+.inst{margin-top:30px}
+}
+@media (max-width:820px) and (max-height:700px){#rest{margin-top:110px}}
+</style>
 </head>
 <body>
+<div id="stage" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pen" viewBox="0 0 64 64"><path fill="#fff" d="M5 9A9.6 9.6 0 0 0 22.33 9 9.6 9.6 0 0 0 39.67 9 9.6 9.6 0 0 0 57 9L33.6 56.2Q32 59 30.4 56.2Z"/><path fill="#2CC9C0" d="M21.5 32.5Q32 26.5 42.5 32.5L32 52Z"/></symbol></svg>
-<canvas id="sky" aria-hidden="true"></canvas>
-<div id="air" aria-hidden="true"><canvas id="gl"></canvas></div>
 
-<header class="nav" id="top">
-<a class="logo" href="#top"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#pen"/></svg>Qalam</a>
+<div id="bar" inert><div class="in"><a class="logo" href="#top"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#pen"/></svg>Qalam</a><a class="l" href="#use" data-t="n0">Что даёт</a><a class="l" href="#how" data-t="n1">Как работает</a><a class="l" href="#privacy" data-t="n2">Приватность</a><a class="l" href="#langs" data-t="n3">Языки</a><a class="l" href="#faq" data-t="n4">Вопросы</a>
+<div class="lang" role="group" aria-label="Til / Язык"><button type="button" data-l="uz" aria-pressed="false" lang="uz" aria-label="Oʻzbekcha">UZ</button><button type="button" data-l="ru" aria-pressed="true" aria-label="Русский">RU</button></div>
+<a class="btn" href="#start"><span class="lg" data-t="cta">Скачать для Mac</span><span class="sh" data-t="ctas">Скачать</span></a></div></div>
+
+<header class="hero" id="top"><div class="in">
 <nav aria-label="Qalam">
-<a href="#offline" data-t="n1">Без сети</a><a href="#speed" data-t="n2">Скорость</a><a href="#privacy" data-t="n3">Приватность</a><a href="#exact" data-t="n4">Точность</a><a href="#how" data-t="n5">Как работает</a><a href="#faq" data-t="n6">Вопросы</a>
+<a class="logo" href="#top"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#pen"/></svg>Qalam</a>
+<a class="l" href="#use" data-t="n0">Что даёт</a><a class="l" href="#how" data-t="n1">Как работает</a><a class="l" href="#privacy" data-t="n2">Приватность</a><a class="l" href="#langs" data-t="n3">Языки</a><a class="l" href="#faq" data-t="n4">Вопросы</a>
+<div class="lang" role="group" aria-label="Til / Язык"><button type="button" data-l="uz" aria-pressed="false" lang="uz" aria-label="Oʻzbekcha">UZ</button><button type="button" data-l="ru" aria-pressed="true" aria-label="Русский">RU</button></div>
 </nav>
-<div class="lang" role="group" aria-label="Til / Язык"><button type="button" data-l="uz" aria-pressed="false" lang="uz" aria-label="Oʻzbekcha">UZ</button><button type="button" data-l="ru" aria-pressed="true" lang="ru" aria-label="Русский">RU</button></div>
-</header>
-
-<!-- появляется, только когда сети действительно нет или включена имитация -->
-<div class="strip" id="strip" hidden><i aria-hidden="true"></i><p><b id="st1"></b> <span id="st2"></span></p><button type="button" id="stoff" data-t="stoff">Вернуть сеть</button></div>
-<p class="vh" id="live" aria-live="polite"></p>
+<div class="scene1">
+<div class="say">
+<h1 data-t="h1">Говорите, а&nbsp;Qalam напечатает</h1>
+<p data-t="sub">Диктовка для Mac на узбекском, русском и вперемешку. Текст появляется там, где стоит курсор: в Telegram, почте, документе. Интернет не нужен.</p>
+<div class="go"><a class="btn" href="#start" data-t="cta">Скачать для Mac</a><span data-t="soon">Пробная версия. Для Windows скоро</span></div>
+</div>
+<span id="rest"></span>
+<div id="band"><p id="out" lang="uz"></p></div>
+<div class="hold"><button id="key" type="button" aria-describedby="hint"><i aria-hidden="true">⌥</i><span id="kt">Зажмите и держите</span><b aria-hidden="true"></b></button><p id="hint"></p><a class="mine" href="#try" data-t="tl">Попробовать своим голосом</a></div>
+</div>
+<svg class="fb big" viewBox="0 0 64 64" aria-hidden="true"><use href="#pen"/></svg>
+</div></header>
 
 <main>
-<section class="s hero" data-s="0">
-<div class="t">
-<h1 data-t="h1">Начните <span>по-узбекски</span>, закончите <span>по-английски</span></h1>
-<p class="lede" data-t="sub">Qalam печатает узбекский, русский и английский в одной диктовке, языки переключать не нужно. Речь распознаётся прямо на Mac, без интернета.</p>
-<div class="go"><a class="btn" href="#start" data-t="cta">Скачать для Mac</a><button class="hold" type="button"><kbd aria-hidden="true">⌥</kbd><span data-t="key">Зажмите и держите</span></button></div>
-<p class="small hint" data-t="hint">Пробная версия, для Windows скоро. Надпись в небе: пример с готовыми фразами, микрофон на сайте не включается.</p>
-</div>
-<div class="slot sky" data-slot="hero"><p class="plain"></p></div>
-</section>
+<div class="lip"></div>
+<section id="try"><div class="in">
+<h2 data-t="t">Скажите сами и посмотрите</h2>
+<p class="lede soft" data-t="tp">Поставьте курсор в окно и говорите на узбекском, русском или вперемешку. Речь распознаётся прямо в вашем браузере, запись никуда не отправляется.</p>
+<div class="win" id="win"><div class="wt" aria-hidden="true"><i></i><i></i><i></i><span data-t="tw">Новая заметка</span></div>
+<textarea id="note" rows="6" spellcheck="false" aria-labelledby="tl"></textarea><span class="sr" id="tl" data-t="tw2">Окно для пробы диктовки</span>
+<div class="wb"><button id="talk" type="button"><i aria-hidden="true"></i><span></span></button><p id="lmsg" role="status"></p></div><div id="lbar" hidden><i></i></div></div>
+<p class="note soft" data-t="tn">Это упрощённая проба. Программа для Mac ещё раз проверяет конец фразы, знает ваш словарь и вставляет текст в любое окно.</p>
+</div></section>
 
-<section class="s side" id="offline" data-s="1">
-<div class="t">
-<h2 data-t="w">Выключите <span class="nb">Wi-Fi</span> прямо сейчас</h2>
-<p class="lede" data-t="wp">Над облаками интернета нет, а диктовать можно. Отключите сеть, вернитесь сюда и снова зажмите ⌥: страница продолжит писать.</p>
-<div class="proof">
-<p class="state" id="state"><i aria-hidden="true"></i><span></span></p>
-<div class="go"><button class="hold" type="button"><kbd aria-hidden="true">⌥</kbd><span data-t="key">Зажмите и держите</span></button>
-<button class="sw" id="sim" type="button" role="switch" aria-checked="false"><i aria-hidden="true"></i><span><b data-t="sim">Режим полёта</b><small data-t="simp">имитация, Wi-Fi останется включён</small></span></button></div>
-</div>
-<p class="small" data-t="wn">Здесь пишутся готовые фразы, это только пример. Сама программа распознаёт вашу речь и тоже не нуждается в сети.</p>
-</div>
-<div class="slot sky" data-slot="wifi"><p class="plain"></p></div>
-</section>
+<section id="use"><div class="in">
+<h2 data-t="u">Всё, что вы набираете руками, можно сказать</h2>
+<p class="lede soft" data-t="up">Qalam не отдельный редактор. Он работает поверх программ, которыми вы уже пользуетесь: где мигает курсор, туда и ложится текст.</p>
+<div class="rows">
+<article class="row"><div><h3 data-t="u1">Сообщения</h3><p class="soft" data-t="u1p">Ответьте длинно и по делу, а не голосовым, которое неудобно слушать. Собеседник получит обычный текст.</p></div><div class="sample" id="s1" lang="uz" aria-hidden="true"><p class="q">Hujjatlar tayyormi?</p><p>Ha, tayyor. Сейчас отправлю на почту, yarim soatda javob bering.</p></div></article>
+<article class="row"><div><h3 data-t="u2">Письма и документы</h3><p class="soft" data-t="u2p">Наговорите черновик целиком, со знаками препинания. Останется прочитать и поправить детали.</p></div><div class="sample" id="s2" lang="ru" aria-hidden="true"><b>Коммерческое предложение</b><p>Здравствуйте! Как договаривались, направляю условия. Срок поставки две недели, оплата в два этапа.</p></div></article>
+<article class="row"><div><h3 data-t="u3">Заметки и планы</h3><p class="soft" data-t="u3p">Мысль не успеет уйти: клавиша, пара фраз, готово. Руки не отрываются от работы, язык любой.</p></div><ul class="sample" id="s3" lang="uz" aria-hidden="true"><li>Mijozga qoʻngʻiroq qilish</li><li>Hisobotni tugatish</li><li>Uchrashuv vaqtini kelishish</li></ul></article>
+<article class="row"><div><h3 data-t="u4">Запросы нейросетям</h3><p class="soft" data-t="u4p">Чем подробнее запрос, тем лучше ответ. Объяснить голосом проще, чем печатать целый абзац.</p></div><div class="sample" id="s4" lang="ru" aria-hidden="true"><p>Сравни продажи за октябрь и ноябрь, найди три главные причины падения и предложи, что проверить первым</p><i class="send">↑</i></div></article>
+</div></div></section>
+<div class="fly" id="fly"></div>
 
-<section class="s side" id="langs3" data-s="2">
-<div class="t">
-<h2 data-t="l">Три языка за одно нажатие</h2>
-<p class="lede" data-t="lp">Выбирать язык перед фразой не нужно. Говорите подряд, как в жизни, а каждое предложение запишется своими буквами.</p>
-<ul class="tri">
-<li class="uz"><b data-t="l1">Узбекский</b><span lang="uz">Hisobotni bugun tugataman.</span></li>
-<li class="ru"><b data-t="l2">Русский</b><span lang="ru">Пришлите правки до обеда.</span></li>
-<li class="en"><b data-t="l3">Английский</b><span lang="en">See you at the meeting.</span></li>
-</ul>
-<p class="small" data-t="ln">Во встроенной диктовке macOS узбекского нет.</p>
-</div>
-<div class="slot tall" data-slot="tri"></div>
-</section>
-
-<section class="s wide" id="speed" data-s="3">
-<div class="t">
-<h2 data-t="v">26 минут разговора за 45 секунд</h2>
-<p class="lede" data-t="vp">Столько заняло распознавание записи совещания в нашем тесте: 4 ядра процессора, без видеокарты. Когда вы диктуете, текст появляется по ходу речи.</p>
-</div>
-<div class="slot road" data-slot="speed">
-<p class="m1"><b data-t="v1">45 секунд</b><span data-t="v1p">работал Qalam</span></p>
-<p class="m2"><b data-t="v2">26 минут</b><span data-t="v2p">длилась запись, один огонёк на минуту</span></p>
-</div>
-</section>
-
-<section class="s side" id="abc" data-s="4">
-<div class="t">
-<h2 data-t="a">Узбекский тем алфавитом, который вам нужен</h2>
-<p class="lede" data-t="ap">Говорите одинаково, а буквы выберите в настройках.</p>
-<div class="seg" id="seg" role="group" aria-label="Alifbo"><button type="button" aria-pressed="true" data-t="a0">Латиница</button><button type="button" aria-pressed="false" data-t="a1">Новая латиница</button><button type="button" aria-pressed="false" data-t="a2">Кириллица</button></div>
-</div>
-<div class="slot sky" data-slot="abc"><p class="plain" id="scr" lang="uz" aria-live="polite"></p></div>
-</section>
-
-<section class="s side" id="privacy" data-s="5">
-<div class="t">
-<h2 data-t="p">Ваш голос не покидает Mac</h2>
-<ul class="facts">
-<li><b data-t="p1">Микрофон</b><span data-t="p1p">включён, только пока вы диктуете</span></li>
-<li><b data-t="p2">Распознавание</b><span data-t="p2p">модели уже внутри программы</span></li>
-<li><b data-t="p3">Текст и история</b><span data-t="p3p">хранятся у вас, удаляются в один клик</span></li>
-</ul>
-<table class="board"><caption data-t="bo">Вылеты в интернет</caption><tbody><tr><th scope="row" data-t="b1">Запись голоса</th><td data-t="bx">не отправляется</td></tr><tr><th scope="row" data-t="b2">Готовый текст</th><td data-t="bx">не отправляется</td></tr></tbody></table>
-<p class="small" data-t="pn">Сеть нужна только по вашей кнопке: скачать дополнительный язык или проверить обновления.</p>
-</div>
-<div class="slot tall" data-slot="mac"></div>
-</section>
-
-<section class="s side flip" id="exact" data-s="6">
-<div class="t">
-<h2 data-t="e">Около 10 ошибок на 100 слов</h2>
-<p class="lede" data-t="ep">Каждый огонь на полосе означает одно слово из ста. Ошибочные слова сбились с линии и горят красным.</p>
-<p class="small" data-t="en">Доля ошибочных слов на узбекском наборе FLEURS, меньше лучше. Цифры опубликованы разными авторами, условия тестов могли отличаться.</p>
-<p class="small src"><a href="https://github.com/dkaraush/tinyasr">tinyasr</a><a href="https://elevenlabs.io/speech-to-text/uzbek">elevenlabs.io/speech-to-text/uzbek</a></p>
-</div>
-<div class="slot lanes" data-slot="acc">
-<p class="q1"><b>9,7%</b><span data-t="e1">движок Qalam (tinyasr, смешанный режим)</span></p>
-<p class="q2"><b>96,7%</b><span>Whisper large-v3</span></p>
-</div>
-</section>
-
-<section class="s wide" id="more" data-s="7">
-<div class="t">
-<h2 data-t="g">Под облаками ещё 67 языков</h2>
-<p class="lede" data-t="gp">Каждый скачивается один раз, 30–40 МБ, и дальше работает без интернета. Проведите по огням.</p>
-</div>
-<div class="slot city" data-slot="city"><div id="names"></div></div>
-</section>
-
-<section class="s how" id="how" data-s="8">
-<div class="t"><h2 data-t="k">Одна клавиша вместо набора текста</h2></div>
-<ol class="steps">
-<li><h3 data-t="s1">Зажмите правый Option</h3><p data-t="s1p">Или нажмите один раз, чтобы не держать. Клавишу можно сменить.</p></li>
-<li><h3 data-t="s2">Говорите как обычно</h3><p data-t="s2p">Слова появляются по ходу речи, со знаками препинания. Esc отменит запись.</p></li>
-<li><h3 data-t="s3">Отпустите</h3><p data-t="s3p">Qalam перепроверит конец фразы, и текст останется там, где стоял курсор.</p></li>
+<section id="how"><div class="in">
+<div class="hhead"><h2 data-t="how">Одна клавиша вместо набора текста</h2><button id="again" type="button" data-t="again">Показать ещё раз</button></div>
+<div class="paperroom" id="room1" aria-hidden="true"><span id="hkey">⌥</span><span class="fb" data-t="s3x">Готово, можно отправлять.</span></div>
+<ol class="steps" id="steps">
+<li class="on"><h3 data-t="s1">Зажмите правый Option</h3><p data-t="s1p">Или нажмите один раз, чтобы не держать. В настройках можно назначить другую клавишу.</p></li>
+<li><h3 data-t="s2">Говорите как обычно</h3><p data-t="s2p">Слова появляются по ходу речи, со знаками препинания. Передумали? Esc отменит запись.</p></li>
+<li><h3 data-t="s3">Отпустите</h3><p data-t="s3p">Qalam перепроверит конец фразы, и текст останется в том окне, где вы работали.</p></li>
 </ol>
-<figure class="vid" data-v="use"><div class="scr"><video playsinline preload="none"></video><button type="button"><i aria-hidden="true"></i><span><b data-t="see">Смотреть</b> <em></em></span></button></div><p class="verr small" role="status" hidden></p></figure>
-<div class="use">
-<img id="shot" src="settings-ru.webp" width="1640" height="1280" alt="">
-<dl>
-<div><dt data-t="u1">Сообщения</dt><dd data-t="u1p">Ответьте длинно и по делу, а собеседник получит обычный текст вместо голосового.</dd></div>
-<div><dt data-t="u2">Письма и документы</dt><dd data-t="u2p">Наговорите черновик целиком, останется прочитать и поправить детали.</dd></div>
-<div><dt data-t="u3">Заметки и планы</dt><dd data-t="u3p">Клавиша, пара фраз, готово. Последние 20 диктовок остаются в истории.</dd></div>
-<div><dt data-t="u4">Запросы нейросетям</dt><dd data-t="u4p">Объяснить голосом проще, чем печатать целый абзац. Имена и термины добавьте в словарь.</dd></div>
-</dl>
-</div>
-</section>
+<div class="watch"><figure class="vid" data-v="use"><div class="scr"><video playsinline preload="none"></video><button type="button"><i aria-hidden="true"></i><span><b data-t="see">Смотреть</b> <em></em></span></button></div><p class="verr" role="status" hidden></p></figure><div><h3 data-t="v">26 минут разговора за 45 секунд</h3><p class="soft" data-t="vp">Столько заняло распознавание записи совещания в нашем тесте: 4 ядра процессора, без видеокарты. Когда вы диктуете, текст появляется по ходу речи.</p></div></div>
+</div></section>
 
-<section class="s faqs" id="faq" data-s="9">
-<h2 data-t="f">Вопросы</h2>
-<div id="qa"></div>
-</section>
+<section id="abc"><div class="in">
+<h2 data-t="sc">Узбекский текст тем алфавитом, который вам нужен</h2>
+<p class="lede soft" data-t="scp">Кириллица, привычная латиница или новая с буквами ö, ş, ç, ğ. Говорите одинаково, алфавит выбирается в настройках.</p>
+<div class="paperroom" id="room2" aria-hidden="true"></div>
+<div class="abcfoot"><div class="seg" id="seg" role="group" aria-label="Alifbo"><button type="button" aria-pressed="true" data-t="a0">Латиница</button><button type="button" aria-pressed="false" data-t="a1">Новая латиница</button><button type="button" aria-pressed="false" data-t="a2">Кириллица</button></div>
+<p id="scr" lang="uz" aria-live="polite"></p></div>
+</div></section>
 
-<section class="s end" id="start" data-s="10">
-<h2 data-t="d">Идём на посадку. Скачайте Qalam</h2>
-<div class="slot strip3" data-slot="land"></div>
-<div class="dl"><a class="btn big" id="dl" href="https://github.com/Worldgir7270/qalam-app/releases/latest/download/Qalam.dmg" data-t="cta">Скачать для Mac</a>
-<p data-t="d1">Пробная версия, около 72 МБ, macOS 11 или новее. Узбекский, русский и английский уже внутри.</p>
-<p class="small" data-t="d2">Версия для Windows скоро.</p>
-<a class="more" href="#install" data-t="il">Как установить</a></div>
-</section>
+<section id="privacy"><div class="in">
+<div><h2 data-t="pr">Ваш голос не покидает Mac</h2>
+<div class="out"><b data-t="p4">Интернет</b><span class="soft" data-t="p4p">запись и текст туда не отправляются</span></div>
+<p class="note soft" data-t="pn">Сеть нужна только в двух случаях, и оба раза по вашей кнопке: скачать дополнительный язык или проверить обновления.</p></div>
+<div class="mac" id="mac"><h3 data-t="p0">Всё происходит на вашем Mac</h3><ol>
+<li><span data-t="p1">Микрофон</span><small data-t="p1p">включён, только пока вы диктуете</small></li>
+<li><span data-t="p2">Распознавание</span><small data-t="p2p">модели уже внутри программы</small></li>
+<li><span data-t="p3">Текст и история</span><small data-t="p3p">хранятся у вас, удаляются в один клик</small></li></ol></div>
+</div></section>
 
-<section class="s setup" id="install">
-<h2 data-t="ih">Как установить</h2>
-<div class="pair">
-<div><figure class="vid" data-v="install"><div class="scr"><video playsinline preload="none"></video><button type="button"><i aria-hidden="true"></i><span><b data-t="see">Смотреть</b> <em></em></span></button></div><p class="verr small" role="status" hidden></p></figure>
-<p class="small" data-t="io">На macOS 14 и старше шаг с разрешением проще: нажмите на Qalam правой кнопкой мыши и выберите «Открыть».</p></div>
-<ol class="inst">
-<li><b data-t="i1">Установите</b><span data-t="i1p">Откройте Qalam.dmg и перетащите Qalam в «Программы».</span></li>
-<li><b data-t="i2">Разрешите запуск</b><span data-t="i2p">macOS скажет, что не может проверить программу. Закройте окно, зайдите в «Системные настройки» → «Конфиденциальность и безопасность» и нажмите «Всё равно открыть». Это нужно один раз.</span></li>
-<li><b data-t="i3">Дайте три разрешения</b><span data-t="i3p">Qalam сам откроет нужные разделы настроек и отметит, что готово.</span></li>
-<li><b data-t="i4">Скажите первую фразу</b><span data-t="i4p">Поставьте курсор в любое поле, зажмите правый Option и говорите.</span></li>
-</ol>
-</div>
-</section>
+<section id="langs"><div class="in">
+<div class="two"><div><h2 data-t="lg">Начали на узбекском, закончили на русском</h2>
+<dl class="defs"><div><dt data-t="l1">Смешанная речь</dt><dd data-t="l1p">Узбекский, русский и английский в одной диктовке, без переключения.</dd></div><div><dt data-t="l2">Словарь</dt><dd data-t="l2p">Добавьте имена, компании и термины, чтобы Qalam писал их правильно.</dd></div><div><dt data-t="l3">История</dt><dd data-t="l3p">Последние 20 диктовок под рукой. Щёлкните, чтобы скопировать.</dd></div></dl></div>
+<img class="shot" id="shot" src="settings-ru.webp" width="1640" height="1280" alt="Окно настроек Qalam, страница выбора языка"></div>
+<div class="more"><div id="n67"><span class="n67t">67</span></div><div><h3 data-t="m1">дополнительных языков</h3><p class="soft" data-t="m2">Турецкий, казахский, киргизский, таджикский, туркменский, азербайджанский, арабский, персидский, китайский, корейский, японский, хинди, немецкий, французский, испанский, итальянский и другие. Каждый скачивается один раз, 30–40 МБ, и дальше работает без интернета.</p></div></div>
+<dl class="also"><div><dt data-t="e1">Своя клавиша</dt><dd data-t="e1p">Option, Command, Fn, F1–F19: какая удобнее.</dd></div><div><dt data-t="e2">Видно, что вас слышат</dt><dd data-t="e2p">Плашка внизу экрана двигается в такт голосу.</dd></div><div><dt data-t="e3">Три языка интерфейса</dt><dd data-t="e3p">Узбекский, русский и английский, светлая и тёмная тема.</dd></div><div><dt data-t="e4">Не мешает</dt><dd data-t="e4p">Живёт в строке меню и может запускаться вместе с Mac.</dd></div></dl>
+</div></section>
+
+<section id="faq"><div class="in"><h2 data-t="fq">Вопросы</h2><div id="qa"></div></div></section>
+<div class="vend" id="vend"></div>
+
+<section id="start"><div class="in">
+<div class="fin"><div><h2 data-t="st">Скачайте пробную версию</h2>
+<p class="get" data-t="g1">macOS 11 или новее, около 72 МБ. Узбекский, русский и английский уже внутри.</p>
+<a class="btn" id="dl" href="https://github.com/Worldgir7270/qalam-app/releases/latest/download/Qalam.dmg" data-t="g2">Скачать для Mac</a>
+<p class="winb"><b>Windows</b><span data-t="g3">Версия для Windows появится позже.</span></p></div>
+<span id="dot"></span></div>
+<div class="watch install"><figure class="vid" data-v="install"><div class="scr"><video playsinline preload="none"></video><button type="button"><i aria-hidden="true"></i><span><b data-t="see">Смотреть</b> <em></em></span></button></div><p class="verr" role="status" hidden></p></figure><div><h3 data-t="iv">Установка за полторы минуты</h3><p data-t="ivp">В видео показан каждый шаг, включая предупреждение macOS при первом запуске и три разрешения.</p></div></div>
+<ol class="inst"><li><b data-t="i1">Установите</b><span data-t="i1p">Откройте Qalam.dmg и перетащите Qalam в «Программы».</span></li><li><b data-t="i4">Разрешите запуск</b><span data-t="i4p">При первом открытии macOS скажет, что не может проверить программу. Закройте это окно, зайдите в «Системные настройки» → «Конфиденциальность и безопасность» и нажмите «Всё равно открыть». Это нужно один раз.</span></li><li><b data-t="i2">Дайте три разрешения</b><span data-t="i2p">Qalam сам откроет нужные разделы настроек и отметит, что готово.</span></li><li><b data-t="i3">Скажите первую фразу</b><span data-t="i3p">Поставьте курсор в любое поле, зажмите правый Option и говорите.</span></li></ol>
+</div></section>
 </main>
-<footer><a class="logo" href="#top"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#pen"/></svg>Qalam</a><span data-t="ft">Диктовка для Mac. Ташкент</span><span><span data-t="ft2">Распознавание речи:</span> <a href="https://github.com/dkaraush/tinyasr">tinyasr</a>, GPL-3.0</span><a href="https://github.com/Worldgir7270/qalam-app" data-t="ft3">Открытый код Qalam</a><a href="../" data-t="ft4">Все приложения</a></footer>
-<script type="module" src="js/main.js"></script>
+<footer><div class="in"><a class="logo" href="#top">Qalam</a><span data-t="ft">Диктовка для Mac. Ташкент</span><span><span data-t="ft2">Распознавание речи:</span> <a href="https://github.com/dkaraush/tinyasr">tinyasr</a>, GPL-3.0</span><a href="https://github.com/Worldgir7270/qalam-app" data-t="ft3">Открытый код Qalam</a><a href="../" data-t="ft4">Все приложения</a></div></footer>
+<script type="module" src="pero/main.js"></script>
 </body>
 </html>
